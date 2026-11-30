@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0e10">
+  <meta name="description" content="ForgeYours 是一款 AI 辅助 3D 制造工作台。从文字描述开始，定制、组装并导出可切片的 3D 零件。">
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <title>ForgeYours · 3D 制造工作台</title>
+  <script type="module" crossorigin src="./assets/index-BCrmaj1C.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-reROBsep.css">
+</head>
+<body>
+  <a class="skip-link" href="#studio">跳到工作台</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#" aria-label="ForgeYours 首页"><img src="./mark.svg" width="36" height="36" alt=""><span>Forge<span>Yours</span></span></a>
+      <nav aria-label="主导航">
+        <a class="nav-current" href="#studio">设计工作台</a>
+        <a href="#library">模型库</a>
+        <a href="#print-guide">打印指南</a>
+      </nav>
+      <a class="github button subtle" href="https://github.com/ModelTC/ForgeYours" target="_blank" rel="noopener noreferrer"><i data-lucide="git-fork"></i><span>GitHub</span></a>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow"><span></span> AI FABRICATION STUDIO</p>
+        <h1 id="page-title">把想法锻造成现实<span>。</span></h1>
+      </div>
+      <p class="intro-copy">从一句描述开始，定制你的 3D 零件。<br>在浏览器里预览组装，导出 STL 开始打印。</p>
+    </section>
+
+    <section id="studio" class="studio" aria-label="3D 设计工作台">
+      <aside class="panel design-panel" aria-labelledby="design-title">
+        <header class="panel-header"><i data-lucide="sliders-horizontal"></i><h2 id="design-title">定制设计</h2></header>
+        <form id="design-form" action="#studio" aria-labelledby="design-title">
+          <label class="field-label" for="prompt">设计描述 <i data-lucide="sparkles"></i></label>
+          <textarea id="prompt" name="prompt" rows="4" maxlength="440" required></textarea>
+          <div class="prompt-meta"><span id="prompt-count" class="mono"></span><button class="text-button muted" type="button" id="example"><i data-lucide="shuffle"></i>换个示例</button></div>
+          <fieldset class="mode-picker">
+            <legend>生成方式</legend>
+            <label><input type="radio" name="mode" value="quick" checked><span><i data-lucide="zap"></i>快速生成</span></label>
+            <label><input type="radio" name="mode" value="ai"><span><i data-lucide="sparkles"></i>本地 AI</span></label>
+          </fieldset>
+          <p id="ai-note" class="field-help" hidden>首次需联网下载约 520 MB 的模型。推理在设备上运行。</p>
+          <button type="submit" class="button primary generate" id="generate"><i data-lucide="sparkles"></i><span>生成模型</span></button>
+          <p id="generation-status" class="field-help generation-status" role="status" hidden></p>
+          <button type="button" id="cancel-generation" class="text-button muted" hidden>取消生成</button>
+        </form>
+        <div class="parameters">
+          <h3>参数调整</h3>
+          <div id="colors" class="control"><span class="field-label" id="color-label">预览配色</span><div id="color-options" class="swatches" role="group" aria-labelledby="color-label"></div></div>
+          <div class="control">
+            <div class="range-label"><label for="size">主体长度</label><output id="size-output" for="size"></output></div>
+            <input type="range" id="size" name="size" min="70" max="170" step="1">
+          </div>
+          <div class="split-controls">
+            <div class="control"><label for="material">打印材料</label><div class="select-wrap"><select id="material" name="material"><option>PLA</option><option>PETG</option><option>ABS</option></select><i data-lucide="chevron-down"></i></div></div>
+            <div class="control"><label for="clearance">装配间隙</label><div class="number-wrap"><input id="clearance" name="clearance" type="number" value="0.3" min="0.15" max="0.65" step="0.01"><span>mm</span></div></div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="panel viewport-panel" aria-labelledby="viewport-title">
+        <header class="panel-header viewport-header">
+          <i data-lucide="box"></i><h2 id="viewport-title">3D 视图</h2>
+          <div class="depth-controls" role="group" aria-label="组装视图">
+            <button type="button" id="assembled" aria-pressed="true">组装</button>
+            <button type="button" id="exploded" aria-pressed="false">爆炸图</button>
+          </div>
+        </header>
+        <div id="viewport">
+          <canvas id="scene" aria-label="交互式 3D 模型，可通过视图控制按钮操作"></canvas>
+          <img id="fallback" alt="模板参考图" hidden>
+          <span class="view-label mono"><span></span> <span id="view-mode">ASSEMBLED</span></span>
+          <div class="view-tools" role="group" aria-label="相机控制">
+            <button type="button" class="icon-button" id="reset-view" aria-label="重置视角" title="重置视角"><i data-lucide="focus"></i></button>
+            <button type="button" class="icon-button" id="rotate-view" aria-label="旋转视图" title="旋转视图"><i data-lucide="rotate-cw"></i></button>
+            <button type="button" class="icon-button" id="zoom-in" aria-label="放大视图" title="放大视图"><i data-lucide="zoom-in"></i></button>
+            <button type="button" class="icon-button" id="zoom-out" aria-label="缩小视图" title="缩小视图"><i data-lucide="zoom-out"></i></button>
+          </div>
+          <div class="viewport-info"><span id="model-code" class="mono"></span><strong id="model-name"></strong><span id="model-en" class="mono"></span></div>
+          <span class="axis-mark" aria-hidden="true"><span class="axis-y">Y</span><span class="axis-x">X</span><span class="axis-z">Z</span></span>
+        </div>
+        <div class="viewport-footer"><div><i data-lucide="ruler"></i><span id="dimensions" class="mono"></span></div><span id="view-hint">拖动旋转 · 滚动缩放</span></div>
+      </section>
+
+      <aside class="panel parts-panel" aria-labelledby="parts-title">
+        <header class="panel-header"><i data-lucide="layers-3"></i><h2 id="parts-title">零件与组装</h2><span id="part-count" class="mono part-count"></span></header>
+        <div class="parts-content">
+          <ul id="parts" class="part-list" aria-label="选择零件以高亮预览"></ul>
+          <button type="button" class="button secondary assembly-action" id="assembly"><i data-lucide="blocks"></i>查看组装步骤</button>
+        </div>
+        <div class="export-area">
+          <div class="export-label"><i data-lucide="printer"></i><h3>准备打印</h3></div>
+          <button type="button" id="download" class="button primary export-action"><i data-lucide="download"></i>导出 STL 零件包</button>
+          <p class="field-help">含独立 STL 和组装说明</p>
+        </div>
+      </aside>
+    </section>
+
+    <section id="library" class="library" aria-labelledby="library-title">
+      <div class="section-heading"><div><p class="eyebrow"><span></span> MODEL LIBRARY</p><h2 id="library-title">从一个模板开始</h2></div><p>每个模板都带有可调尺寸和组装零件。</p></div>
+      <div id="templates" class="template-grid"></div>
+    </section>
+
+    <section id="print-guide" class="print-guide" aria-labelledby="print-title">
+      <header><p class="eyebrow"><span></span> PRINT WORKFLOW</p><h2 id="print-title">打印指南</h2></header>
+      <ol>
+        <li><i data-lucide="download"></i><div><h3>导出零件</h3><p>下载并解压零件包。STL 按毫米导出，文件名与零件说明对应。</p></div></li>
+        <li><i data-lucide="layers-3"></i><div><h3>在切片软件中排版</h3><p>将 STL 导入切片软件检查摆放。先选一组销和孔试打，按机器精度调整间隙，再打印全套。</p></div></li>
+        <li><i data-lucide="blocks"></i><div><h3>按步骤组装</h3><p>清理孔边毛刺，按照组装步骤对齐零件并插入销。导出包内也附有装配顺序。</p></div></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="shell footer-inner"><span>ForgeYours</span><a href="https://github.com/ModelTC/ForgeYours" target="_blank" rel="noopener noreferrer">源码仓库</a></div></footer>
+  <dialog id="assembly-dialog" aria-labelledby="assembly-title">
+    <header class="panel-header"><i data-lucide="blocks"></i><h2 id="assembly-title">组装步骤</h2><form method="dialog"><button class="icon-button" aria-label="关闭组装步骤"><i data-lucide="x"></i></button></form></header>
+    <ol id="assembly-list"></ol>
+    <p class="field-help">选择“查看零件”可在爆炸图中高亮该步骤涉及的部件。</p>
+  </dialog>
+  <div id="notice" class="notice" role="status" hidden></div>
+  <noscript><p class="no-script">请启用 JavaScript 来使用 3D 工作台。</p></noscript>
+</body>
+</html>
